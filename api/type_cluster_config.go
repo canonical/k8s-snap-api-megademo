@@ -22,6 +22,8 @@ type UserFacingClusterConfig struct {
 	Gateway GatewayConfig `json:"gateway,omitempty" yaml:"gateway,omitempty"`
 	// Configuration options for the metric server feature.
 	MetricsServer MetricsServerConfig `json:"metrics-server,omitempty" yaml:"metrics-server,omitempty"`
+	// Configuration options for the AI feature.
+	AI AIConfig `json:"ai,omitempty" yaml:"ai,omitempty"`
 	// Sets the cloud provider to be used by the cluster.
 	//
 	// When this is set as `external`, node will wait for an external cloud provider to
@@ -162,6 +164,24 @@ type MetricsServerConfig struct {
 
 func (c MetricsServerConfig) GetEnabled() bool { return util.Deref(c.Enabled) }
 
+type AIConfig struct {
+	Enabled                        *bool     `json:"enabled,omitempty" yaml:"enabled,omitempty"`
+	ProviderModel                  *string   `json:"provider-model,omitempty" yaml:"provider-model,omitempty"`
+	ProviderToken                  *string   `json:"provider-token,omitempty" yaml:"provider-token,omitempty"`
+	LocalInferenceEnabled          *bool     `json:"local-inference-enabled,omitempty" yaml:"local-inference-enabled,omitempty"`
+	LocalInferenceModels           *[]string `json:"local-inference-models,omitempty" yaml:"local-inference-models,omitempty"`
+	LocalInferencePersistenceEnabled *bool   `json:"local-inference-persistence-enabled,omitempty" yaml:"local-inference-persistence-enabled,omitempty"`
+	LocalInferencePersistenceSize    *string `json:"local-inference-persistence-size,omitempty" yaml:"local-inference-persistence-size,omitempty"`
+}
+
+func (c AIConfig) GetEnabled() bool                              { return util.Deref(c.Enabled) }
+func (c AIConfig) GetProviderModel() string                      { return util.Deref(c.ProviderModel) }
+func (c AIConfig) GetProviderToken() string                      { return util.Deref(c.ProviderToken) }
+func (c AIConfig) GetLocalInferenceEnabled() bool                 { return util.Deref(c.LocalInferenceEnabled) }
+func (c AIConfig) GetLocalInferenceModels() []string              { return util.Deref(c.LocalInferenceModels) }
+func (c AIConfig) GetLocalInferencePersistenceEnabled() bool      { return util.Deref(c.LocalInferencePersistenceEnabled) }
+func (c AIConfig) GetLocalInferencePersistenceSize() string       { return util.Deref(c.LocalInferencePersistenceSize) }
+
 type UserFacingDatastoreConfig struct {
 	// Type of the datastore. Needs to be "external" or "etcd".
 	Type *string `json:"type,omitempty" yaml:"type,omitempty"`
@@ -238,6 +258,14 @@ func (c GatewayConfig) String() string {
 }
 
 func (c MetricsServerConfig) String() string {
+	b, err := yaml.Marshal(c)
+	if err != nil {
+		return fmt.Sprintf("%#v\n", c)
+	}
+	return string(b)
+}
+
+func (c AIConfig) String() string {
 	b, err := yaml.Marshal(c)
 	if err != nil {
 		return fmt.Sprintf("%#v\n", c)
